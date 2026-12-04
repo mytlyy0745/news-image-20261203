@@ -45,6 +45,11 @@ def main() -> int:
     if width > MAX_DIMENSION or height > MAX_DIMENSION:
         print(f"entry.png is {width}x{height}, over the 1024x1024 limit", file=sys.stderr)
         return 1
+    # A truncated PNG still passes the checks above, so require the file to
+    # end with a well-formed IEND chunk (0-length chunk, "IEND", 4-byte CRC).
+    if len(data) < 12 or data[-12:-8] != b"\x00\x00\x00\x00" or data[-8:-4] != b"IEND":
+        print("entry.png is truncated: no IEND chunk at the end", file=sys.stderr)
+        return 1
 
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.png")
